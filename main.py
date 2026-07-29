@@ -84,7 +84,7 @@ class WatermarkApp:
         # Кнопка: Инверсия
         self.btn_invert_watermark = tk.Button(
             control_frame,
-            text="🔄 Инвертировать\nводяной знак",
+            text="Инвертировать\nводяной знак",
             command=self.invert_watermark,
             height=3,
             width=15,
@@ -207,7 +207,7 @@ class WatermarkApp:
 
     def invert_watermark(self):
         if self.watermark_image is None:
-            print("Сначала загрузите водяной знак")
+            print("⚠️ Сначала загрузите водяной знак")
             return
 
         # Инвертируем водяной знак (сохраняем прозрачность)
