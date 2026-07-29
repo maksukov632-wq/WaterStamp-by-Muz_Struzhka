@@ -81,6 +81,19 @@ class WatermarkApp:
         self.opacity_scale.set(100)
         self.opacity_scale.pack(side=tk.LEFT, padx=5)
 
+        # Кнопка: Инверсия
+        self.btn_invert_watermark = tk.Button(
+            control_frame,
+            text="🔄 Инвертировать\nводяной знак",
+            command=self.invert_watermark,
+            height=3,
+            width=15,
+            font=("Tahoma", 11, "bold"),
+            bg="#2D3D3F",
+            fg="white"
+        )
+        self.btn_invert_watermark.pack(side=tk.LEFT, padx=5)
+
         # Кнопка: Сохранить
         self.btn_save = tk.Button(
             control_frame,
@@ -191,6 +204,24 @@ class WatermarkApp:
         self.result_image = result
         self.show_image(result)
         print("Водяной знак наложен")
+
+    def invert_watermark(self):
+        if self.watermark_image is None:
+            print("Сначала загрузите водяной знак")
+            return
+
+        # Инвертируем водяной знак (сохраняем прозрачность)
+        r, g, b, a = self.watermark_image.split()
+        r = r.point(lambda p: 255 - p)
+        g = g.point(lambda p: 255 - p)
+        b = b.point(lambda p: 255 - p)
+        self.watermark_image = Image.merge("RGBA", (r, g, b, a))
+
+        # Если фото уже загружено — переприменяем знак
+        if self.photo_image is not None:
+            self.apply_watermark()
+
+        print("Водяной знак инвертирован")
 
     def save_image(self):
         if self.result_image is None:
