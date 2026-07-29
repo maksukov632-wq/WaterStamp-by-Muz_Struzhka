@@ -9,10 +9,10 @@ class WatermarkApp:
         self.root.title("WaterStamp")
         self.root.geometry("1024x800")
 
-        # Переменные для изображений
         self.photo_image = None
         self.photo_tk = None
         self.watermark_image = None
+        self.result_image = None
         self.opacity = 100
 
         # Кнопка загрузки фото
@@ -23,15 +23,9 @@ class WatermarkApp:
         self.label_photo = tk.Label(root)
         self.label_photo.pack(pady=10)
 
-        # Кнопки (заглушки)
+        # Кнопка загрузки водяного знака
         self.btn_open_watermark = tk.Button(root, text="🖼️ Открыть водяной знак", command=self.open_watermark)
         self.btn_open_watermark.pack(pady=5)
-
-        self.btn_apply = tk.Button(root, text="✏️ Применить водяной знак", command=self.apply_watermark)
-        self.btn_apply.pack(pady=5)
-
-        self.btn_save = tk.Button(root, text="💾 Сохранить", command=self.save_image)
-        self.btn_save.pack(pady=5)
 
         # Ползунок прозрачности
         self.opacity_scale = tk.Scale(
@@ -48,13 +42,12 @@ class WatermarkApp:
         self.opacity_label = tk.Label(root, text="Прозрачность: 100%")
         self.opacity_label.pack(pady=2)
 
-        # Метка для водяного знака (отдельно от фото)
-        self.label_watermark = tk.Label(root, text="Водяной знак:")
-        self.label_watermark.pack(pady=5)
+        # При отпускании ползунка — обновляем предпросмотр
+        self.opacity_scale.bind("<ButtonRelease-1>", self.update_preview)
 
-        self.label_watermark_img = tk.Label(root)
-        self.label_watermark_img.pack(pady=5)
-
+        # Кнопка сохранения
+        self.btn_save = tk.Button(root, text="💾 Сохранить", command=self.save_image)
+        self.btn_save.pack(pady=5)
 
     def open_photo(self):
         file_path = filedialog.askopenfilename(
@@ -66,12 +59,14 @@ class WatermarkApp:
             return
 
         self.photo_image = Image.open(file_path)
-        self.photo_image = self.fix_orientation(self.photo_image)   # <-- исправлено
+        self.photo_image = self.fix_orientation(self.photo_image)
         self.show_image(self.photo_image)
 
+        # Если водяной знак уже загружен — сразу накладываем
+        if self.watermark_image is not None:
+            self.apply_watermark()
 
     def fix_orientation(self, img):
-        """Поворачивает изображение согласно EXIF-данным"""
         try:
             exif = img._getexif()
             if exif:
@@ -103,23 +98,23 @@ class WatermarkApp:
             return
 
         self.watermark_image = Image.open(file_path).convert("RGBA")
-
-        # Показываем уменьшенную копию
-        preview = self.watermark_image.copy()
-        preview.thumbnail((200, 200))
-        self.watermark_tk = ImageTk.PhotoImage(preview)
-        self.label_watermark_img.config(image=self.watermark_tk)
-        self.label_watermark_img.image = self.watermark_tk
-
         print("Водяной знак загружен")
+
+        # Сразу накладываем на фото
+        if self.photo_image is not None:
+            self.apply_watermark()
 
     def update_opacity_label(self, value):
         self.opacity = int(value)
         self.opacity_label.config(text=f"Прозрачность: {self.opacity}%")
 
+    def update_preview(self, event=None):
+        """Обновляет при отпускании ползунка"""
+        if self.photo_image is not None and self.watermark_image is not None:
+            self.apply_watermark()
+
     def apply_watermark(self):
         if self.photo_image is None or self.watermark_image is None:
-            print("⚠️ Сначала загрузите фото и водяной знак")
             return
 
         result = self.photo_image.copy().convert("RGBA")
@@ -129,10 +124,8 @@ class WatermarkApp:
         new_height = int(self.watermark_image.height * (new_width / self.watermark_image.width))
         watermark_resized = self.watermark_image.resize((new_width, new_height), Image.Resampling.LANCZOS)
 
-        # Прозрачность (от 10% до 100%)
+        # Прозрачность
         opacity_factor = self.opacity / 100.0
-
-        # Изменяем прозрачность водяного знака
         r, g, b, a = watermark_resized.split()
         a = a.point(lambda p: int(p * opacity_factor))
         watermark_resized = Image.merge("RGBA", (r, g, b, a))
@@ -143,17 +136,15 @@ class WatermarkApp:
 
         result.paste(watermark_resized, (x, y), watermark_resized)
 
-        self.show_image(result)
         self.result_image = result
+        self.show_image(result)
         print("Водяной знак наложен")
 
     def save_image(self):
-        # Проверяем, есть ли что сохранять
-        if not hasattr(self, 'result_image'):
-            print("⚠️ Сначала примените водяной знак")
+        if self.result_image is None:
+            print("Сначала загрузите фото и водяной знак")
             return
 
-        # Открываем диалог сохранения
         file_path = filedialog.asksaveasfilename(
             defaultextension=".jpg",
             filetypes=[
@@ -168,8 +159,6 @@ class WatermarkApp:
             print("Сохранение отменено")
             return
 
-        # Сохраняем результат
-        # Если сохраняем в JPG — конвертируем в RGB (PNG с прозрачностью не поддерживается)
         if file_path.lower().endswith(('.jpg', '.jpeg')):
             self.result_image.convert("RGB").save(file_path, quality=95)
         else:
