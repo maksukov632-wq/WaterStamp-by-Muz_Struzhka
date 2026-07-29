@@ -6,7 +6,7 @@ from PIL import Image, ImageTk, ImageOps
 class WatermarkApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("WaterStamp")
+        self.root.title("WaterStamp by Muz_Struzhka v.0.1")
         # Открытие окна программы по определенной позиции
         window_width, window_height = 1280, 960
         screen_width = root.winfo_screenwidth()
