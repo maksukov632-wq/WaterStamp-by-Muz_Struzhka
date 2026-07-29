@@ -20,11 +20,25 @@ class WatermarkApp:
         control_frame.pack(pady=10, fill=tk.X)
 
         # Кнопка: Открыть фото
-        self.btn_open_photo = tk.Button(control_frame, text="📷 Открыть фото", command=self.open_photo, height=3)
+        self.btn_open_photo = tk.Button(
+            control_frame,
+            text="📷 Открыть фото",
+            command=self.open_photo,
+            height=3,
+            width=15,
+            font=("Arial", 11, "bold")
+        )
         self.btn_open_photo.pack(side=tk.LEFT, padx=5)
 
         # Кнопка: Открыть водяной знак
-        self.btn_open_watermark = tk.Button(control_frame, text="🖼️ Открыть водяной знак", command=self.open_watermark, height=3)
+        self.btn_open_watermark = tk.Button(
+            control_frame,
+            text="🖼️ Открыть водяной знак",
+            command=self.open_watermark,
+            height=3,
+            width=15,
+            font=("Arial", 11, "bold")
+        )
         self.btn_open_watermark.pack(side=tk.LEFT, padx=5)
 
         # Ползунок прозрачности
@@ -34,17 +48,25 @@ class WatermarkApp:
             orient=tk.HORIZONTAL,
             label="Прозрачность:",
             command=self.update_opacity_label,
-            length=150
+            length=150,
+            font=("Arial", 11, "bold")
         )
         self.opacity_scale.set(100)
         self.opacity_scale.pack(side=tk.LEFT, padx=5)
 
         # Метка для отображения текущей прозрачности (в процентах)
-        self.opacity_label = tk.Label(control_frame, text="100%")
+        self.opacity_label = tk.Label(control_frame, text="100%", font=("Arial", 11, "bold"))
         self.opacity_label.pack(side=tk.LEFT, padx=2)
 
         # Кнопка: Сохранить
-        self.btn_save = tk.Button(control_frame, text="💾 Сохранить", command=self.save_image, height=3)
+        self.btn_save = tk.Button(
+            control_frame,
+            text="💾 Сохранить",
+            command=self.save_image,
+            height=3,
+            width=15,
+            font=("Arial", 11, "bold")
+        )
         self.btn_save.pack(side=tk.LEFT, padx=5)
 
         # При отпускании ползунка — обновляем предпросмотр
