@@ -7,7 +7,15 @@ class WatermarkApp:
     def __init__(self, root):
         self.root = root
         self.root.title("WaterStamp")
-        self.root.geometry("1024x800")
+        # Открытие окна программы по определенной позиции
+        window_width, window_height = 1024, 800
+        screen_width = root.winfo_screenwidth()
+        screen_height = root.winfo_screenheight()
+
+        x = (screen_width - window_width) // 2
+        y = (screen_height - window_height) // 2 - 50
+
+        root.geometry(f"{window_width}x{window_height}+{x}+{y}")
 
         self.photo_image = None
         self.photo_tk = None
@@ -15,29 +23,36 @@ class WatermarkApp:
         self.result_image = None
         self.opacity = 100
 
+        # Фон всего окна
+        self.root.configure(bg="Gray")
+
         # Панель управления (все элементы в одну линию)
-        control_frame = tk.Frame(root)
+        control_frame = tk.Frame(root, bg="Gray")
         control_frame.pack(pady=10, fill=tk.X)
 
         # Кнопка: Открыть фото
         self.btn_open_photo = tk.Button(
             control_frame,
-            text="📷 Открыть фото",
+            text="Открыть фото",
             command=self.open_photo,
             height=3,
             width=15,
-            font=("Arial", 11, "bold")
+            font=("Tahoma", 11, "bold"),
+            bg="Gray",
+            fg="white"
         )
         self.btn_open_photo.pack(side=tk.LEFT, padx=5)
 
-        # Кнопка: Открыть водяной знак
+        # Кнопка: Выбрать водяной знак
         self.btn_open_watermark = tk.Button(
             control_frame,
-            text="🖼️ Открыть водяной знак",
+            text="Выбрать\nводяной знак",
             command=self.open_watermark,
             height=3,
             width=15,
-            font=("Arial", 11, "bold")
+            font=("Tahoma", 11, "bold"),
+            bg="Gray",
+            fg="white"
         )
         self.btn_open_watermark.pack(side=tk.LEFT, padx=5)
 
@@ -47,16 +62,15 @@ class WatermarkApp:
             from_=10, to=100,
             orient=tk.HORIZONTAL,
             label="Прозрачность:",
-            command=self.update_opacity_label,
             length=150,
-            font=("Arial", 11, "bold")
+            font=("Segoe UI", 11, "bold"),
+            bg="Gray",
+            fg="white",
+            highlightthickness=0,
+            command=lambda v: setattr(self, 'opacity', int(v))
         )
         self.opacity_scale.set(100)
         self.opacity_scale.pack(side=tk.LEFT, padx=5)
-
-        # Метка для отображения текущей прозрачности (в процентах)
-        self.opacity_label = tk.Label(control_frame, text="100%", font=("Arial", 11, "bold"))
-        self.opacity_label.pack(side=tk.LEFT, padx=2)
 
         # Кнопка: Сохранить
         self.btn_save = tk.Button(
@@ -65,7 +79,9 @@ class WatermarkApp:
             command=self.save_image,
             height=3,
             width=15,
-            font=("Arial", 11, "bold")
+            font=("Tahoma", 11, "bold"),
+            bg="Gray",
+            fg="white"
         )
         self.btn_save.pack(side=tk.LEFT, padx=5)
 
@@ -73,7 +89,7 @@ class WatermarkApp:
         self.opacity_scale.bind("<ButtonRelease-1>", self.update_preview)
 
         # Метка для отображения фото
-        self.label_photo = tk.Label(root)
+        self.label_photo = tk.Label(root, bg="Gray")
         self.label_photo.pack(pady=10)
 
     def open_photo(self):
@@ -110,7 +126,7 @@ class WatermarkApp:
 
     def show_image(self, img):
         img_copy = img.copy()
-        img_copy.thumbnail((700, 700))
+        img_copy.thumbnail((900, 700))
         self.photo_tk = ImageTk.PhotoImage(img_copy)
         self.label_photo.config(image=self.photo_tk)
         self.label_photo.image = self.photo_tk
@@ -130,10 +146,6 @@ class WatermarkApp:
         # Сразу накладываем на фото
         if self.photo_image is not None:
             self.apply_watermark()
-
-    def update_opacity_label(self, value):
-        self.opacity = int(value)
-        self.opacity_label.config(text=f"Прозрачность: {self.opacity}%")
 
     def update_preview(self, event=None):
         """Обновляет при отпускании ползунка"""
