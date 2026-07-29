@@ -7,6 +7,8 @@ class WatermarkApp:
     def __init__(self, root):
         self.root = root
         self.root.title("WaterStamp by Muz_Struzhka v.0.1")
+        self.root.iconbitmap("logo_waterstamp.ico")
+
         # Открытие окна программы по определенной позиции
         window_width, window_height = 1280, 960
         screen_width = root.winfo_screenwidth()
@@ -29,6 +31,13 @@ class WatermarkApp:
         # Панель управления (все элементы в одну линию)
         control_frame = tk.Frame(root, bg="#646868")
         control_frame.pack(pady=10, fill=tk.X)
+
+        # Логотип
+        self.logo_img = Image.open("logo_waterstamp.png")  # или .ico
+        self.logo_img.thumbnail((80, 80))  # размер под панель
+        self.logo_tk = ImageTk.PhotoImage(self.logo_img)
+        self.logo_label = tk.Label(control_frame, image=self.logo_tk, bg="#646868")
+        self.logo_label.pack(side=tk.LEFT, padx=5)
 
         # Кнопка: Открыть фото
         self.btn_open_photo = tk.Button(
