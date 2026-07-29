@@ -8,12 +8,12 @@ class WatermarkApp:
         self.root = root
         self.root.title("WaterStamp")
         # Открытие окна программы по определенной позиции
-        window_width, window_height = 1024, 800
+        window_width, window_height = 1280, 960
         screen_width = root.winfo_screenwidth()
         screen_height = root.winfo_screenheight()
 
         x = (screen_width - window_width) // 2
-        y = (screen_height - window_height) // 2 - 50
+        y = (screen_height - window_height) // 2 - 20
 
         root.geometry(f"{window_width}x{window_height}+{x}+{y}")
 
@@ -24,10 +24,10 @@ class WatermarkApp:
         self.opacity = 100
 
         # Фон всего окна
-        self.root.configure(bg="Gray")
+        self.root.configure(bg="#646868")
 
         # Панель управления (все элементы в одну линию)
-        control_frame = tk.Frame(root, bg="Gray")
+        control_frame = tk.Frame(root, bg="#646868")
         control_frame.pack(pady=10, fill=tk.X)
 
         # Кнопка: Открыть фото
@@ -38,7 +38,7 @@ class WatermarkApp:
             height=3,
             width=15,
             font=("Tahoma", 11, "bold"),
-            bg="Gray",
+            bg="#2D3D3F",
             fg="white"
         )
         self.btn_open_photo.pack(side=tk.LEFT, padx=5)
@@ -51,7 +51,7 @@ class WatermarkApp:
             height=3,
             width=15,
             font=("Tahoma", 11, "bold"),
-            bg="Gray",
+            bg="#2D3D3F",
             fg="white"
         )
         self.btn_open_watermark.pack(side=tk.LEFT, padx=5)
@@ -64,7 +64,7 @@ class WatermarkApp:
             label="Прозрачность:",
             length=150,
             font=("Segoe UI", 11, "bold"),
-            bg="Gray",
+            bg="#2D3D3F",
             fg="white",
             highlightthickness=0,
             command=lambda v: setattr(self, 'opacity', int(v))
@@ -75,12 +75,12 @@ class WatermarkApp:
         # Кнопка: Сохранить
         self.btn_save = tk.Button(
             control_frame,
-            text="💾 Сохранить",
+            text="💾 Сохранить как",
             command=self.save_image,
             height=3,
             width=15,
             font=("Tahoma", 11, "bold"),
-            bg="Gray",
+            bg="#2D3D3F",
             fg="white"
         )
         self.btn_save.pack(side=tk.LEFT, padx=5)
@@ -88,8 +88,12 @@ class WatermarkApp:
         # При отпускании ползунка — обновляем предпросмотр
         self.opacity_scale.bind("<ButtonRelease-1>", self.update_preview)
 
+        # Разделитель (линия)
+        separator = tk.Frame(root, height=2, bg="#2D3D3F")
+        separator.pack(fill=tk.X, padx=20, pady=5)
+
         # Метка для отображения фото
-        self.label_photo = tk.Label(root, bg="Gray")
+        self.label_photo = tk.Label(root, bg="#646868")
         self.label_photo.pack(pady=10)
 
     def open_photo(self):
@@ -126,7 +130,7 @@ class WatermarkApp:
 
     def show_image(self, img):
         img_copy = img.copy()
-        img_copy.thumbnail((900, 700))
+        img_copy.thumbnail((1024, 800))
         self.photo_tk = ImageTk.PhotoImage(img_copy)
         self.label_photo.config(image=self.photo_tk)
         self.label_photo.image = self.photo_tk
