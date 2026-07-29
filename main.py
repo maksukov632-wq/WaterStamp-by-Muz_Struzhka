@@ -59,10 +59,10 @@ class WatermarkApp:
         # Ползунок прозрачности
         self.opacity_scale = tk.Scale(
             control_frame,
-            from_=10, to=100,
+            from_=1, to=100,
             orient=tk.HORIZONTAL,
-            label="Прозрачность:",
-            length=150,
+            label="          Прозрачность",
+            length=200,
             font=("Segoe UI", 11, "bold"),
             bg="#2D3D3F",
             fg="white",
