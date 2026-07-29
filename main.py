@@ -15,39 +15,44 @@ class WatermarkApp:
         self.result_image = None
         self.opacity = 100
 
-        # Кнопка загрузки фото
-        self.btn_open_photo = tk.Button(root, text="📷 Открыть фото", command=self.open_photo)
-        self.btn_open_photo.pack(pady=10)
+        # Панель управления (все элементы в одну линию)
+        control_frame = tk.Frame(root)
+        control_frame.pack(pady=10, fill=tk.X)
 
-        # Метка для отображения фото
-        self.label_photo = tk.Label(root)
-        self.label_photo.pack(pady=10)
+        # Кнопка: Открыть фото
+        self.btn_open_photo = tk.Button(control_frame, text="📷 Открыть фото", command=self.open_photo, height=3)
+        self.btn_open_photo.pack(side=tk.LEFT, padx=5)
 
-        # Кнопка загрузки водяного знака
-        self.btn_open_watermark = tk.Button(root, text="🖼️ Открыть водяной знак", command=self.open_watermark)
-        self.btn_open_watermark.pack(pady=5)
+        # Кнопка: Открыть водяной знак
+        self.btn_open_watermark = tk.Button(control_frame, text="🖼️ Открыть водяной знак", command=self.open_watermark, height=3)
+        self.btn_open_watermark.pack(side=tk.LEFT, padx=5)
 
         # Ползунок прозрачности
         self.opacity_scale = tk.Scale(
-            root,
+            control_frame,
             from_=10, to=100,
             orient=tk.HORIZONTAL,
-            label="Прозрачность: %",
-            command=self.update_opacity_label
+            label="Прозрачность:",
+            command=self.update_opacity_label,
+            length=150
         )
         self.opacity_scale.set(100)
-        self.opacity_scale.pack(pady=5)
+        self.opacity_scale.pack(side=tk.LEFT, padx=5)
 
-        # Метка для отображения текущей прозрачности
-        self.opacity_label = tk.Label(root, text="Прозрачность: 100%")
-        self.opacity_label.pack(pady=2)
+        # Метка для отображения текущей прозрачности (в процентах)
+        self.opacity_label = tk.Label(control_frame, text="100%")
+        self.opacity_label.pack(side=tk.LEFT, padx=2)
+
+        # Кнопка: Сохранить
+        self.btn_save = tk.Button(control_frame, text="💾 Сохранить", command=self.save_image, height=3)
+        self.btn_save.pack(side=tk.LEFT, padx=5)
 
         # При отпускании ползунка — обновляем предпросмотр
         self.opacity_scale.bind("<ButtonRelease-1>", self.update_preview)
 
-        # Кнопка сохранения
-        self.btn_save = tk.Button(root, text="💾 Сохранить", command=self.save_image)
-        self.btn_save.pack(pady=5)
+        # Метка для отображения фото
+        self.label_photo = tk.Label(root)
+        self.label_photo.pack(pady=10)
 
     def open_photo(self):
         file_path = filedialog.askopenfilename(
@@ -83,7 +88,7 @@ class WatermarkApp:
 
     def show_image(self, img):
         img_copy = img.copy()
-        img_copy.thumbnail((600, 500))
+        img_copy.thumbnail((700, 700))
         self.photo_tk = ImageTk.PhotoImage(img_copy)
         self.label_photo.config(image=self.photo_tk)
         self.label_photo.image = self.photo_tk
