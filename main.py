@@ -10,7 +10,7 @@ class WatermarkApp:
         self.root.iconbitmap("logo_waterstamp.ico")
 
         # Открытие окна программы по определенной позиции
-        window_width, window_height = 1280, 960
+        window_width, window_height = 1200, 960
         screen_width = root.winfo_screenwidth()
         screen_height = root.winfo_screenheight()
 
@@ -85,19 +85,6 @@ class WatermarkApp:
         self.opacity_scale.set(100)
         self.opacity_scale.pack(side=tk.LEFT, padx=5)
 
-        # Кнопка: Уменьшить водяной знак
-        self.btn_watermark_smaller = tk.Button(
-            control_frame,
-            text="➖",
-            command=self.watermark_smaller,
-            height=3,
-            width=5,
-            font=("Tahoma", 11, "bold"),
-            bg="#2D3D3F",
-            fg="white"
-        )
-        self.btn_watermark_smaller.pack(side=tk.LEFT, padx=2)
-
         # Кнопка: Увеличить водяной знак
         self.btn_watermark_bigger = tk.Button(
             control_frame,
@@ -111,6 +98,20 @@ class WatermarkApp:
         )
         self.btn_watermark_bigger.pack(side=tk.LEFT, padx=2)
 
+        # Кнопка: Уменьшить водяной знак
+        self.btn_watermark_smaller = tk.Button(
+            control_frame,
+            text="➖",
+            command=self.watermark_smaller,
+            height=3,
+            width=5,
+            font=("Tahoma", 11, "bold"),
+            bg="#2D3D3F",
+            fg="white"
+        )
+        self.btn_watermark_smaller.pack(side=tk.LEFT, padx=2)
+
+        # Сброс позиции и размера водяного знака
         self.btn_reset = tk.Button(
             control_frame,
             text="↺ Сброс",
@@ -280,6 +281,18 @@ class WatermarkApp:
         self.show_image(result)
         print("Водяной знак наложен")
 
+    def watermark_bigger(self):
+        """Увеличивает размер водяного знака.
+            Переприменяет знак с новым размером.
+            """
+        if self.watermark_image is None or self.photo_image is None:
+            print("Сначала загрузите фото и водяной знак")
+            return
+
+        # Увеличиваем размер
+        self.watermark_scale = min(2.0, self.watermark_scale + 0.02)
+        self.apply_watermark()
+
     def watermark_smaller(self):
         """Уменьшает размер водяного знака.
            Переприменяет знак с новым размером.
@@ -292,17 +305,6 @@ class WatermarkApp:
         self.watermark_scale = max(0.05, self.watermark_scale - 0.02)
         self.apply_watermark()
 
-    def watermark_bigger(self):
-        """Увеличивает размер водяного знака.
-            Переприменяет знак с новым размером.
-            """
-        if self.watermark_image is None or self.photo_image is None:
-            print("Сначала загрузите фото и водяной знак")
-            return
-
-        # Увеличиваем размер
-        self.watermark_scale = min(2.0, self.watermark_scale + 0.02)
-        self.apply_watermark()
 
     def reset_watermark(self):
         """Сбрасывает положение водяного знака в правый нижний угол.
