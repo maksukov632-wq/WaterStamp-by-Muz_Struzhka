@@ -24,6 +24,10 @@ class WatermarkApp:
         self.watermark_image = None
         self.result_image = None
         self.opacity = 100
+        self.watermark_scale = 0.3
+        self.watermark_position = None
+        self.display_width = 0
+        self.display_height = 0
 
         # Фон всего окна
         self.root.configure(bg="#646868")
@@ -81,6 +85,32 @@ class WatermarkApp:
         self.opacity_scale.set(100)
         self.opacity_scale.pack(side=tk.LEFT, padx=5)
 
+        # Кнопка: Уменьшить водяной знак
+        self.btn_watermark_smaller = tk.Button(
+            control_frame,
+            text="➖",
+            command=self.watermark_smaller,
+            height=3,
+            width=5,
+            font=("Tahoma", 11, "bold"),
+            bg="#2D3D3F",
+            fg="white"
+        )
+        self.btn_watermark_smaller.pack(side=tk.LEFT, padx=2)
+
+        # Кнопка: Увеличить водяной знак
+        self.btn_watermark_bigger = tk.Button(
+            control_frame,
+            text="➕",
+            command=self.watermark_bigger,
+            height=3,
+            width=5,
+            font=("Tahoma", 11, "bold"),
+            bg="#2D3D3F",
+            fg="white"
+        )
+        self.btn_watermark_bigger.pack(side=tk.LEFT, padx=2)
+
         # Кнопка: Инверсия
         self.btn_invert_watermark = tk.Button(
             control_frame,
@@ -117,6 +147,8 @@ class WatermarkApp:
         # Метка для отображения фото
         self.label_photo = tk.Label(root, bg="#646868")
         self.label_photo.pack(pady=10)
+        self.label_photo.bind("<Button-1>", self.on_photo_click)
+
 
     def open_photo(self):
         file_path = filedialog.askopenfilename(
@@ -157,6 +189,10 @@ class WatermarkApp:
         self.label_photo.config(image=self.photo_tk)
         self.label_photo.image = self.photo_tk
 
+        # Обновляем размеры для кликов
+        self.display_width = img_copy.width
+        self.display_height = img_copy.height
+
     def open_watermark(self):
         file_path = filedialog.askopenfilename(
             title="Выберите водяной знак (PNG с прозрачностью)",
@@ -185,7 +221,7 @@ class WatermarkApp:
         result = self.photo_image.copy().convert("RGBA")
 
         # Масштабируем
-        new_width = int(result.width * 0.3)
+        new_width = int(self.photo_image.width * self.watermark_scale)
         new_height = int(self.watermark_image.height * (new_width / self.watermark_image.width))
         watermark_resized = self.watermark_image.resize((new_width, new_height), Image.Resampling.LANCZOS)
 
@@ -195,15 +231,36 @@ class WatermarkApp:
         a = a.point(lambda p: int(p * opacity_factor))
         watermark_resized = Image.merge("RGBA", (r, g, b, a))
 
-        # Позиция (правый нижний угол)
-        x = result.width - watermark_resized.width - 20
-        y = result.height - watermark_resized.height - 20
+        # Позиция (правый нижний угол или сохранённая)
+        if self.watermark_position:
+            x, y = self.watermark_position
+        else:
+            x = result.width - watermark_resized.width - 20
+            y = result.height - watermark_resized.height - 20
 
         result.paste(watermark_resized, (x, y), watermark_resized)
 
         self.result_image = result
         self.show_image(result)
         print("Водяной знак наложен")
+
+    def watermark_smaller(self):
+        if self.watermark_image is None or self.photo_image is None:
+            print("⚠️ Сначала загрузите фото и водяной знак")
+            return
+
+        # Уменьшаем размер
+        self.watermark_scale = max(0.05, self.watermark_scale - 0.02)
+        self.apply_watermark()
+
+    def watermark_bigger(self):
+        if self.watermark_image is None or self.photo_image is None:
+            print("⚠️ Сначала загрузите фото и водяной знак")
+            return
+
+        # Увеличиваем размер
+        self.watermark_scale = min(2.0, self.watermark_scale + 0.02)
+        self.apply_watermark()
 
     def invert_watermark(self):
         if self.watermark_image is None:
@@ -248,6 +305,35 @@ class WatermarkApp:
             self.result_image.save(file_path)
 
         print(f"Сохранено: {file_path}")
+
+    def on_photo_click(self, event):
+        if self.watermark_image is None or self.photo_image is None:
+            print("⚠️ Сначала загрузите фото и водяной знак")
+            return
+
+        if self.display_width == 0 or self.display_height == 0:
+            print("⚠️ Изображение ещё не загружено")
+            return
+
+        x, y = event.x, event.y
+
+        display_w, display_h = self.display_width, self.display_height
+        img_w, img_h = self.photo_image.width, self.photo_image.height
+
+        scale_x = img_w / display_w
+        scale_y = img_h / display_h
+
+        real_x = int(x * scale_x)
+        real_y = int(y * scale_y)
+
+        wm_w, wm_h = self.watermark_image.width, self.watermark_image.height
+        pos_x = real_x - wm_w // 2
+        pos_y = real_y - wm_h // 2
+
+        self.watermark_position = (pos_x, pos_y)
+
+        self.apply_watermark()
+        print(f"Водяной знак перемещён в ({pos_x}, {pos_y})")
 
 
 if __name__ == "__main__":
