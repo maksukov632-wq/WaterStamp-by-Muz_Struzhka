@@ -1,12 +1,12 @@
 import tkinter as tk
 from tkinter import filedialog
-from PIL import Image, ImageTk, ImageOps
+from PIL import Image, ImageTk
 
 
 class WatermarkApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("WaterStamp by Muz_Struzhka v.0.1")
+        self.root.title("WaterStamp by Muz_Struzhka v0.1")
         self.root.iconbitmap("logo_waterstamp.ico")
 
         # Открытие окна программы по определенной позиции
@@ -111,6 +111,18 @@ class WatermarkApp:
         )
         self.btn_watermark_bigger.pack(side=tk.LEFT, padx=2)
 
+        self.btn_reset = tk.Button(
+            control_frame,
+            text="↺ Сброс",
+            command=self.reset_watermark,
+            height=3,
+            width=15,
+            font=("Tahoma", 11, "bold"),
+            bg="#2D3D3F",
+            fg="white"
+        )
+        self.btn_reset.pack(side=tk.LEFT, padx=5)
+
         # Кнопка: Инверсия
         self.btn_invert_watermark = tk.Button(
             control_frame,
@@ -151,6 +163,10 @@ class WatermarkApp:
 
 
     def open_photo(self):
+        """Открывает диалог выбора изображения.
+            Загружает фото, исправляет ориентацию и отображает его.
+            Если водяной знак уже загружен — сразу накладывает его.
+            """
         file_path = filedialog.askopenfilename(
             title="Выберите изображение",
             filetypes=[("Изображения", "*.jpg *.jpeg *.png *.bmp *.tiff")]
@@ -168,6 +184,10 @@ class WatermarkApp:
             self.apply_watermark()
 
     def fix_orientation(self, img):
+        """Исправляет ориентацию изображения на основе EXIF-данных.
+            Поворачивает фото, если оно было снято в портретной ориентации.
+            Возвращает исправленное изображение.
+            """
         try:
             exif = img._getexif()
             if exif:
@@ -183,6 +203,10 @@ class WatermarkApp:
         return img
 
     def show_image(self, img):
+        """Отображает изображение на экране.
+            Масштабирует его для вписывания в область просмотра.
+            Сохраняет размеры для последующих кликов.
+            """
         img_copy = img.copy()
         img_copy.thumbnail((1024, 800))
         self.photo_tk = ImageTk.PhotoImage(img_copy)
@@ -194,6 +218,9 @@ class WatermarkApp:
         self.display_height = img_copy.height
 
     def open_watermark(self):
+        """Открывает диалог выбора PNG-файла с прозрачностью.
+            Загружает водяной знак и сразу накладывает его на фото (если фото загружено).
+            """
         file_path = filedialog.askopenfilename(
             title="Выберите водяной знак (PNG с прозрачностью)",
             filetypes=[("PNG изображения", "*.png")]
@@ -210,11 +237,17 @@ class WatermarkApp:
             self.apply_watermark()
 
     def update_preview(self, event=None):
-        """Обновляет при отпускании ползунка"""
+        """Обновляет предпросмотр при отпускании ползунка прозрачности.
+    Переприменяет водяной знак с новым значением прозрачности.
+    """
         if self.photo_image is not None and self.watermark_image is not None:
             self.apply_watermark()
 
     def apply_watermark(self):
+        """Накладывает водяной знак на фото.
+            Учитывает прозрачность, масштаб и позицию (клик или правый нижний угол).
+            Сохраняет результат в self.result_image.
+            """
         if self.photo_image is None or self.watermark_image is None:
             return
 
@@ -231,9 +264,12 @@ class WatermarkApp:
         a = a.point(lambda p: int(p * opacity_factor))
         watermark_resized = Image.merge("RGBA", (r, g, b, a))
 
-        # Позиция (правый нижний угол или сохранённая)
+        # Позиция
         if self.watermark_position:
             x, y = self.watermark_position
+            # Смещаем так, чтобы центр знака был в точке
+            x = x - watermark_resized.width // 2
+            y = y - watermark_resized.height // 2
         else:
             x = result.width - watermark_resized.width - 20
             y = result.height - watermark_resized.height - 20
@@ -245,8 +281,11 @@ class WatermarkApp:
         print("Водяной знак наложен")
 
     def watermark_smaller(self):
+        """Уменьшает размер водяного знака.
+           Переприменяет знак с новым размером.
+           """
         if self.watermark_image is None or self.photo_image is None:
-            print("⚠️ Сначала загрузите фото и водяной знак")
+            print("Сначала загрузите фото и водяной знак")
             return
 
         # Уменьшаем размер
@@ -254,17 +293,41 @@ class WatermarkApp:
         self.apply_watermark()
 
     def watermark_bigger(self):
+        """Увеличивает размер водяного знака.
+            Переприменяет знак с новым размером.
+            """
         if self.watermark_image is None or self.photo_image is None:
-            print("⚠️ Сначала загрузите фото и водяной знак")
+            print("Сначала загрузите фото и водяной знак")
             return
 
         # Увеличиваем размер
         self.watermark_scale = min(2.0, self.watermark_scale + 0.02)
         self.apply_watermark()
 
+    def reset_watermark(self):
+        """Сбрасывает положение водяного знака в правый нижний угол.
+            Возвращает масштаб к 30%. Переприменяет знак.
+            """
+        if self.watermark_image is None or self.photo_image is None:
+            print("Сначала загрузите фото и водяной знак")
+            return
+
+        # Сбрасываем позицию
+        self.watermark_position = None
+
+        # Сбрасываем масштаб к 30%
+        self.watermark_scale = 0.3
+
+        # Переприменяем водяной знак
+        self.apply_watermark()
+        print("Водяной знак сброшен в правый нижний угол (размер 30%)")
+
     def invert_watermark(self):
+        """Инвертирует цвета водяного знака (чёрное ↔ белое).
+            Сохраняет прозрачность. Переприменяет знак на фото.
+            """
         if self.watermark_image is None:
-            print("⚠️ Сначала загрузите водяной знак")
+            print("Сначала загрузите водяной знак")
             return
 
         # Инвертируем водяной знак (сохраняем прозрачность)
@@ -281,6 +344,10 @@ class WatermarkApp:
         print("Водяной знак инвертирован")
 
     def save_image(self):
+        """Сохраняет результат (фото с водяным знаком) в файл.
+            Поддерживает форматы JPG, PNG, BMP.
+            При сохранении в JPG конвертирует в RGB.
+            """
         if self.result_image is None:
             print("Сначала загрузите фото и водяной знак")
             return
@@ -307,12 +374,16 @@ class WatermarkApp:
         print(f"Сохранено: {file_path}")
 
     def on_photo_click(self, event):
+        """Обрабатывает клик по фото.
+            Вычисляет координаты клика и перемещает водяной знак так,
+            чтобы его центр оказался в точке клика.
+            """
         if self.watermark_image is None or self.photo_image is None:
-            print("⚠️ Сначала загрузите фото и водяной знак")
+            print("Сначала загрузите фото и водяной знак")
             return
 
         if self.display_width == 0 or self.display_height == 0:
-            print("⚠️ Изображение ещё не загружено")
+            print("Изображение ещё не загружено")
             return
 
         x, y = event.x, event.y
